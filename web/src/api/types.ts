@@ -170,3 +170,13 @@ export interface BuildMemoryState {
   last_report: string | null;
   finished_at: string | null;
 }
+
+// --- Bad words ---
+
+/** "server": only the picked server checks it. "global": every server checks it. */
+export type BadWordScope = "server" | "global";
+
+export interface BadWordLists {
+  global: string[];
+  server: string[];
+}

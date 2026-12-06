@@ -10,6 +10,7 @@ require_relative './routes/status_routes'
 require_relative './routes/user_note_routes'
 require_relative './routes/memory_routes'
 require_relative './routes/channel_routes'
+require_relative './routes/badword_routes'
 require_relative './routes/config_routes'
 require_relative './routes/log_routes'
 require_relative './routes/action_routes'
@@ -92,6 +93,7 @@ class CakeWebApp < Sinatra::Base
   register UserNoteRoutes
   register MemoryRoutes
   register ChannelRoutes
+  register BadwordRoutes
   register ConfigRoutes
   register LogRoutes
   register ActionRoutes

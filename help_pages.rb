@@ -42,9 +42,9 @@ HELP_CATEGORIES = [
   ] },
   # 🛡 needs the emoji variation selector (U+FE0F), or Discord rejects it in the menu and !help fails
   { id: "admin", emoji: "\u{1F6E1}\u{FE0F}", title: "Admin", commands: [
-    ["📝 `!badword add [word]`", "Adds a word to the bad words list. (Admin only)"],
-    ["🧹 `!badword remove [word]`", "Removes a word from the bad words list. (Admin only)"],
-    ["📃 `!badword list`", "Lists all bad words. (Admin only)"],
+    ["📝 `!badword add [word]`", "Adds a word to this server's bad words list. (Admin only)"],
+    ["🧹 `!badword remove [word]`", "Removes a word from this server's bad words list. (Admin only)"],
+    ["📃 `!badword list`", "Shows the global list and this server's list. (Admin only)"],
     ["🧹 `!clear [@user] [amount]`", "Deletes the newest messages here, or only that user's (max #{CLEAR_MAX_MESSAGES}, Admin only)."]
   ] }
 ].freeze

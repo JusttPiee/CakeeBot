@@ -58,6 +58,8 @@ require_relative './forget_me' # !forgetme: someone removes what Cake remembers 
 require_relative './clear_messages' # !clear: admins delete recent messages
 require_relative './ai_clear_confirm' # the Yes / No buttons when the AI is asked to delete messages
 require_relative './silent_chat' # !silent: ask Cake privately, the answer goes to DMs
+require_relative './bad_words' # the global + per-server bad word lists, and the whole-word check
+require_relative './badword_command' # !badword add/remove/list (this server's list)
 require_relative './help_command' # !help: the command list, one category per page
 require_relative './help_cleanup' # on startup: delete help messages left over from before the restart
 require_relative './web_api/web_server' # The web UI at http://localhost:4567 (see web_api/)
@@ -199,75 +201,29 @@ end
 # Profanity Filter: Checks for bad words in messages
 
 
-def load_bad_words(file_path) # Load bad words from file and return them as an array
-  # If the file does not exist, create it and return an empty array
-  bad_words = [] # Initialize an empty array to store bad words
-  if File.exist?(file_path) # Check if the file exists
-    file = File.new(file_path, 'r') # If the file exists, open it for reading
-    while (line = file.gets) # Read each line from the file
-      bad_words << line.strip.downcase unless line.strip.empty? # Add the line to the bad words array, stripping whitespace and converting to lowercase
-    end
-    file.close
-  else
-    puts "❗ Warning: Bad words file not found. Creating a new one."
-    File.new(file_path, 'w').close # If the file does not exist, create a new file
-  end
-  return bad_words # Return the array of bad words
-end
-
-def append_bad_word_to_file(file_path, word) 
-  file = File.new(file_path, 'a')  # add new bad words to the end of the badword text file
-  file.puts(word.downcase.strip) # Ensure the word is in lowercase and stripped of whitespace
-  puts "✅ Added '#{word}' to the bad words list."
-  file.close
-end
-
-def overwrite_bad_words_file(file_path, bad_words) #only used when removing all bad words, or when a word is removed.
-  file = File.new(file_path, 'w')  # overwrite everything in the file
-  i = 0
-  while i < bad_words.length # For each bad word in the array
-    file.puts(bad_words[i]) # Write the bad word to the file
-    i += 1
-  end
-  file.close
-end
-
-
-def contains_bad_word?(message, bad_words) # Check if the message contains any bad words
-  bad_words = load_bad_words(BAD_WORDS_FILE) # Load the bad words from the badwords.txt file
-  i = 0
-  while i < bad_words.length # For each bad word in the array
-    if message.downcase.include?(bad_words[i].downcase) # Check if the message contains the bad word in i position
-      return true # If the message contains the bad word, return true
-    end
-    i += 1
-  end
-  return false # If no bad words are found in the message, return false
-end
-
 bot.message do |event| # Save every message the bot receives (name + user ID) to logs/<day>/<hour>.log
   log_received_message(event)
 end
 
-bot.message do |event| #checks for bad words in messages (triggers on every message)
-  bad_words = load_bad_words(BAD_WORDS_FILE) # Load the bad words from the badwords.txt file
-  warning_message = "Don't use bad words! <@#{event.user.id}>" # Warning message to send if a bad word is found and mention the user who sent the message
-  if event.message.content.start_with?('!') # Ignore checking when prefix is used
-    next
-  end
+# Checks every message against the global list and this server's list (see bad_words.rb). Commands are skipped.
+bot.message do |event|
+  next if event.message.content.start_with?('!')
 
-  if contains_bad_word?(event.message.content, bad_words) # Call the contains_bad_word? function to check true or false
-    event.respond warning_message # Respond with a warning message when true
+  server_id = event.server&.id&.to_s # nil in a DM: only the global list is checked there
+  if contains_bad_word?(event.message.content, words_to_check(default_bad_word_lists, server_id))
+    event.respond "Don't use bad words! <@#{event.user.id}>"
   end
 end
 
-bot.command(:badword) do |event, action, *args| # Command to manage bad words (add, remove, list) (admin only)
-  file_path = BAD_WORDS_FILE # Path to the bad words file
-  bad_words = load_bad_words(BAD_WORDS_FILE) # Load the bad words from the badwords.txt file, return array
-  if event.user.permission?(:administrator) 
-    # Only allow admins to use the badword command
-  else
-    event.channel.send_embed do |embed| # Send an embed message if the user is not an admin
+# !badword add / remove / list (admin only). Changes this server's list; the global list is edited in the web UI.
+bot.command(:badword) do |event, action, *args|
+  if event.server.nil?
+    event.respond "❗ !badword only works in a server."
+    next
+  end
+
+  unless event.user.permission?(:administrator)
+    event.channel.send_embed do |embed|
       embed.title = "⛔ Permission Denied"
       embed.description = "You do not have permission to use this command."
       embed.color = 0xE74C3C # Red
@@ -276,10 +232,11 @@ bot.command(:badword) do |event, action, *args| # Command to manage bad words (a
     next
   end
 
-  if action.nil? # If no action is provided, show the usage instructions
+  if action.nil? # No action: show how to use it
     event.channel.send_embed do |embed|
       embed.title = "📝 Badword Command Usage"
-      embed.description = "Usage:\n`!badword add [word]`\n`!badword remove [word]`\n`!badword list`"
+      embed.description = "Usage:\n`!badword add [word]`\n`!badword remove [word]`\n`!badword list`\n" \
+                          "These change this server's list. The global list is edited in the web UI."
       embed.color = 0xE67E22 # Orange color
       embed.footer = Discordrb::Webhooks::EmbedFooter.new(text: "Made by Piee")
       embed.timestamp = Time.now
@@ -287,55 +244,9 @@ bot.command(:badword) do |event, action, *args| # Command to manage bad words (a
     next
   end
 
-  if action == 'add' # If the action is 'add', add a new bad word to the list
-    word = args.join(" ").strip.downcase # extract the word from the arguments
-    if word.strip.empty? # If no word is provided, show an error message
-      event.respond "❗ Please enter a word to add to list."
-      elsif bad_words.include?(word.downcase) # If the word is already in the list, show an error message
-        event.respond "❗ The word '#{word}' is already in the list."
-      else
-        append_bad_word_to_file(file_path, word) # If the word is not in the list, add it to the file, calling the append_bad_word_to_file function
-        bad_words << word.downcase # Add the word to the bad_words array
-        event.respond "✅ Added '#{word}' into the list and save in file."
-    end
-  
-  elsif action == 'remove' # If the action is 'remove', remove a bad word from the list
-    word_to_remove = args.join(" ").strip.downcase # extract the word from the arguments
-    found = false # Flag to check if the word was found in the list
-    i = 0
-    while i < bad_words.length # Loop through the bad words array
-      if bad_words[i] == word_to_remove
-        bad_words.delete_at(i) # If the word is found, remove it from the array
-        found = true # Set the found flag to true
-      break # Break the loop after removing the word
-    end
-    i += 1
-    end
-
-    if found # If the word was found and removed
-      overwrite_bad_words_file(file_path, bad_words)
-      event.respond "✅ Removed '#{word_to_remove}' from the list." # Respond with a success message
-      else
-      event.respond "❗ The word '#{word_to_remove}' does not exist in the list." # If the word was not found, respond with an error message
-  end
-  
-  elsif action == 'list' # If the action is 'list', show the list of bad words
-    if bad_words.empty? # If the bad words list is empty, respond with a message indicating that there are no bad words
-      event.respond "📭 No badwords found."
-    else
-      i = 0
-      badword_list =  []
-      while i < bad_words.length # Loop through the bad words array
-        word = bad_words[i] # Get the bad word at index i
-        line = "#{i + 1}. #{word}" # Create a formatted string with the index and the word
-        badword_list << line # Add the formatted string to the badword_list array
-        i += 1
-      end
-      event.respond "📜 Badwords list:\n" + badword_list.join("\n") # After finish looping through the bad words array, respond with the list of bad words
-    end
-  else
-    event.respond "❓Invalid command '#{action}'." # If the action is not recognized, respond with an error message
-  end
+  reply = badword_command_reply(default_bad_word_lists, event.server.id.to_s, action, args.join(" "))
+  split_message(reply).each { |part| event.respond(part) } # a long list is sent in several messages
+  nil
 end
 
 

@@ -8,6 +8,7 @@ export const en = {
   "app.title": "CakeeBot Admin",
   "nav.memory": "Memory",
   "nav.channels": "AI channels",
+  "nav.badwords": "Bad words",
   "nav.config": "Config",
   "nav.logs": "Logs",
   "nav.restartNeeded": "restart needed",
@@ -124,6 +125,17 @@ export const en = {
   "channels.unreadable": "Cake can't read this channel",
   "channels.toggle": "AI in {name}",
   "channels.on": "AI on",
+
+  // --- Bad words page ---
+  "badwords.title": "Bad words",
+  "badwords.intro": "Cake warns anyone who uses one of these words. Changes work right away.",
+  "badwords.server": "This server's list",
+  "badwords.global": "Global list",
+  "badwords.globalNote": "Checked in every server. Admins can't change it from Discord.",
+  "badwords.add": "Add",
+  "badwords.placeholder": "Word or phrase",
+  "badwords.remove": "Remove {word}",
+  "badwords.empty": "No words yet.",
 
   // --- Logs page ---
   "logs.title": "Logs",

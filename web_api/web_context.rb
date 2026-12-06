@@ -13,5 +13,6 @@
 #   history_loader: loads a channel's recent messages
 #   restarter:      restarts the bot
 #   build_channels: lists the channels !buildmemory reads
+#   bad_word_lists: where the bad word files are (see bad_words.rb); nil = the real ones
 WebContext = Struct.new(:bot, :client, :histories, :ai_config_path, :token, :port, :started_at,
-                        :history_loader, :restarter, :build_channels, keyword_init: true)
+                        :history_loader, :restarter, :build_channels, :bad_word_lists, keyword_init: true)

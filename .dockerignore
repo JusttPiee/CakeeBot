@@ -9,6 +9,7 @@ memory
 logs
 settings.json
 ai_config.txt
+badwords
 prompts/personality.txt
 
 # Not needed to run the bot

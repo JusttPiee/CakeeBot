@@ -10,6 +10,7 @@ import styles from "./Sidebar.module.css";
 const PAGES: { path: string; icon: string; label: TextKey }[] = [
   { path: "/memory", icon: "🧠", label: "nav.memory" },
   { path: "/channels", icon: "💬", label: "nav.channels" },
+  { path: "/badwords", icon: "🚫", label: "nav.badwords" },
   { path: "/config", icon: "⚙️", label: "nav.config" },
   { path: "/logs", icon: "📜", label: "nav.logs" },
 ];

@@ -8,6 +8,7 @@ import { ToastProvider } from "./components/Toast";
 import { ServerProvider } from "./context/ServerContext";
 import { StatusProvider, useStatus } from "./context/StatusContext";
 import { LanguageProvider, useT } from "./i18n/LanguageContext";
+import { BadwordsPage } from "./pages/BadwordsPage";
 import { ChannelsPage } from "./pages/ChannelsPage";
 import { ConfigPage } from "./pages/config/ConfigPage";
 import { LogsPage } from "./pages/logs/LogsPage";
@@ -77,6 +78,7 @@ function Pages() {
       <Route path="/memory/:tab" element={<MemoryPage />} />
       <Route path="/memory" element={<Navigate to="/memory/people" replace />} />
       <Route path="/channels" element={<ChannelsPage />} />
+      <Route path="/badwords" element={<BadwordsPage />} />
       <Route path="/config" element={<ConfigPage />} />
       <Route path="/logs" element={<LogsPage />} />
       <Route path="*" element={<Navigate to="/memory/people" replace />} />

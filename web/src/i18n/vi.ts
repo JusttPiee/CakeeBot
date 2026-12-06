@@ -7,6 +7,7 @@ export const vi: Record<TextKey, string> = {
   "app.title": "CakeeBot Admin",
   "nav.memory": "Bộ nhớ",
   "nav.channels": "Kênh AI",
+  "nav.badwords": "Từ cấm",
   "nav.config": "Cấu hình",
   "nav.logs": "Log",
   "nav.restartNeeded": "cần restart",
@@ -123,6 +124,17 @@ export const vi: Record<TextKey, string> = {
   "channels.unreadable": "Cake không đọc được kênh này",
   "channels.toggle": "AI ở {name}",
   "channels.on": "AI đang bật",
+
+  // --- trang Từ cấm ---
+  "badwords.title": "Từ cấm",
+  "badwords.intro": "Cake nhắc nhở ai dùng một trong các từ này. Thay đổi có hiệu lực ngay.",
+  "badwords.server": "Danh sách của server này",
+  "badwords.global": "Danh sách chung",
+  "badwords.globalNote": "Áp dụng cho mọi server. Admin không sửa được từ Discord.",
+  "badwords.add": "Thêm",
+  "badwords.placeholder": "Từ hoặc cụm từ",
+  "badwords.remove": "Xoá {word}",
+  "badwords.empty": "Chưa có từ nào.",
 
   // --- trang Log ---
   "logs.title": "Log",

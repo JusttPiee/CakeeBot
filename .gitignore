@@ -6,6 +6,8 @@
 # Runtime state written by the bot
 ai_config.txt
 settings.json
+# Each server's bad words (badwords.txt itself is the global list that comes with the code)
+/badwords/
 # Only the bot's memory folder at the top (not web/src/pages/memory, which is code)
 /memory/
 

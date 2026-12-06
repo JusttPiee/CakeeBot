@@ -34,5 +34,6 @@ def seed_data_file(name, dir = DATA_DIR, source_dir = __dir__)
   FileUtils.cp(File.join(source_dir, name), target)
 end
 
-BAD_WORDS_FILE = data_path('badwords.txt')
+BAD_WORDS_FILE = data_path('badwords.txt') # the global list: checked in every server
+SERVER_BAD_WORDS_DIR = data_path('badwords') # one list per server: badwords/<server id>.txt
 AI_CONFIG_FILE = data_path('ai_config.txt')

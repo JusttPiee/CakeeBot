@@ -26,9 +26,9 @@ A multifunctional Discord bot written in Ruby. It can:
 | `!queue` | Everyone in the voice channel | Shows the songs waiting |
 | `!clearqueue` | Everyone in the voice channel | Removes the waiting songs |
 | `!stop` | Everyone in the voice channel (admins from anywhere) | Stops the music and leaves the voice channel |
-| `!badword add <word>` | Admins | Adds a word to the bad words list |
-| `!badword remove <word>` | Admins | Removes a word from the list |
-| `!badword list` | Admins | Shows the list |
+| `!badword add <word>` | Admins | Adds a word to this server's bad words list (the global list is edited in the web UI) |
+| `!badword remove <word>` | Admins | Removes a word from this server's list |
+| `!badword list` | Admins | Shows the global list and this server's list |
 | `!clear <amount>` | Admins | Deletes the newest messages in the channel (max 100) |
 | `!clear @user <amount>` | Admins | Deletes that person's newest messages, looking back through the last 500 |
 | `!neuronactivate` | Admins | Turns on AI chat in the current channel |
@@ -195,7 +195,7 @@ It starts again by itself after a crash or a reboot. If a key is wrong, it keeps
 | Go back to an old version | In `compose.yaml`, replace `latest` with the full commit id, then update |
 | Back up | Stop Cake, copy `data/`, start it again |
 
-**Moving from a PC:** stop the bot on the PC first, and don't start it again with the same token: two bots would both answer. Copy these into `data/` **once**, before the first start: `memory/`, `logs/`, `settings.json`, `ai_config.txt`, `badwords.txt`, and `prompts/personality.txt` as `data/personality.txt`. Copying them again later would overwrite what Cake learned on the server. The files must belong to the user from step 1.
+**Moving from a PC:** stop the bot on the PC first, and don't start it again with the same token: two bots would both answer. Copy these into `data/` **once**, before the first start: `memory/`, `logs/`, `settings.json`, `ai_config.txt`, `badwords.txt`, `badwords/`, and `prompts/personality.txt` as `data/personality.txt`. Copying them again later would overwrite what Cake learned on the server. The files must belong to the user from step 1.
 
 **Web UI:** only the server itself can open it. From your own computer, open a tunnel and keep it running, with the same port on both sides:
 
@@ -237,7 +237,8 @@ To change a key, edit it in `.env`, or clear its value (leave `KEY=` empty) and 
 | File | Purpose |
 |---|---|
 | `.env` | Your secret keys. **Never share or commit this file**; it's already in `.gitignore` |
-| `badwords.txt` | The bad words list, one word per line. You can edit it by hand or with `!badword` |
+| `badwords.txt` | The global bad words list (checked in every server), one word or phrase per line. Edit it by hand or in the web UI |
+| `badwords/` | One bad words list per server (`<server id>.txt`), same format. Edit it with `!badword` or in the web UI |
 | `ai_config.txt` | Created automatically. Remembers which channel has AI chat on |
 | `memory/emoji_notes.json` | Created automatically. A short description and a use count for each of the bot's emojis. Delete it to have the descriptions made again |
 | `prompts/personality.txt` | Created automatically from `personality.default.txt` and not tracked by git. The AI's identity and tone. Edit freely; `{bot_name}` becomes your bot's name. Changes apply on the next message |
